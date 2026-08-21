@@ -95,3 +95,53 @@ async def test_share_resource_service(seeded_db):
     assert permission.resource_type == "folder"
     assert permission.resource_id == folder.id
     assert permission.role == "viewer"
+
+
+@pytest.mark.asyncio
+async def test_update_list_and_remove_folder_permission(seeded_db):
+    alice = await seeded_db.get(User, 1)
+
+    folder = Folder(
+        owner_id=alice.id,
+        parent_id=None,
+        name="docs",
+    )
+    seeded_db.add(folder)
+    await seeded_db.commit()
+    await seeded_db.refresh(folder)
+
+    permission = await permission_service.share_resource(
+        db=seeded_db,
+        current_user=alice,
+        resource_type="folder",
+        resource_id=folder.id,
+        payload=ShareCreate(user_id=2, role="viewer"),
+    )
+
+    updated = await permission_service.share_resource(
+        db=seeded_db,
+        current_user=alice,
+        resource_type="folder",
+        resource_id=folder.id,
+        payload=ShareCreate(user_id=2, role="editor"),
+    )
+
+    assert updated.id == permission.id
+    assert updated.role == "editor"
+
+    permissions = await permission_service.list_permissions(
+        db=seeded_db,
+        current_user=alice,
+        resource_type="folder",
+        resource_id=folder.id,
+    )
+
+    assert [item.id for item in permissions] == [permission.id]
+
+    await permission_service.remove_permission(
+        db=seeded_db,
+        current_user=alice,
+        permission_id=permission.id,
+    )
+
+    assert await seeded_db.get(Permission, permission.id) is None
