@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+<title id="title">Drive API entity relationship model</title><desc id="desc">Users own folders and files; folders nest and contain files; permissions target files or folders polymorphically.</desc>
+<defs>
+<style>.card{fill:#fff2cc;stroke:#d6b656;stroke-width:1.5}.div{stroke:#d6b656;stroke-width:1.5}.entity{font:700 17px Helvetica,Arial,sans-serif;fill:#1f2937}.field{font:13px Helvetica,Arial,sans-serif;fill:#1f2937}.key{font-weight:700;fill:#7c5200}.constraint{font:12px Helvetica,Arial,sans-serif;fill:#6b5a22}.rel{fill:none;stroke:#374151;stroke-width:1.5}.logical{fill:none;stroke:#8b5cf6;stroke-width:1.5;stroke-dasharray:7 5}.label{font:12px Helvetica,Arial,sans-serif;fill:#374151;paint-order:stroke;stroke:#fff;stroke-width:5px}.note{fill:#faf5ff;stroke:#8b5cf6;stroke-width:1.2}.nt{font:12px Helvetica,Arial,sans-serif;fill:#5b21b6}.heading{font:700 24px Helvetica,Arial,sans-serif;fill:#1f2937}.sub{font:13px Helvetica,Arial,sans-serif;fill:#6b7280}</style>
+<marker id="one" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M7 1V11M10 1V11" fill="none" stroke="#374151" stroke-width="1.5"/></marker>
+<marker id="many" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M12 7L2 1M12 7L2 7M12 7L2 13" fill="none" stroke="#374151" stroke-width="1.5"/></marker>
+<marker id="pmany" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M12 7L2 1M12 7L2 7M12 7L2 13" fill="none" stroke="#8b5cf6" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1200" height="820" fill="#fff"/><text x="600" y="38" text-anchor="middle" class="heading">Drive API — Entity Relationship Model</text><text x="600" y="61" text-anchor="middle" class="sub">Reverse engineered from SQLAlchemy models</text>
+<!-- Relationship lines: crow's foot marks the many side. -->
+<path class="rel" d="M345 185H455" marker-start="url(#one)" marker-end="url(#many)"/><text x="400" y="176" text-anchor="middle" class="label">owns</text>
+<path class="rel" d="M345 250H395V595H455" marker-start="url(#one)" marker-end="url(#many)"/><text x="404" y="420" class="label">owns</text>
+<path class="rel" d="M610 380V475" marker-start="url(#one)" marker-end="url(#many)"/><text x="622" y="432" class="label">contains</text>
+<path class="rel" d="M765 150H805V100H430V245H455" marker-start="url(#one)" marker-end="url(#many)"/><text x="610" y="92" text-anchor="middle" class="label">parent has children (0..N)</text>
+<path class="rel" d="M345 315H850" marker-start="url(#one)" marker-end="url(#many)"/><text x="600" y="306" text-anchor="middle" class="label">receives grants</text>
+<path class="logical" d="M850 390H800V250H765" marker-end="url(#pmany)"/><text x="808" y="277" class="label">targets folder*</text>
+<path class="logical" d="M850 430H805V650H765" marker-end="url(#pmany)"/><text x="812" y="631" class="label">targets file*</text>
+<!-- users -->
+<g><rect class="card" x="55" y="120" width="290" height="250" rx="8"/><line class="div" x1="55" y1="163" x2="345" y2="163"/><text x="200" y="148" text-anchor="middle" class="entity">users</text>
+<text x="75" y="190" class="field"><tspan class="key">PK</tspan> id: INTEGER</text><text x="75" y="219" class="field"><tspan class="key">UQ</tspan> email: VARCHAR(255)</text><text x="75" y="248" class="field">name: VARCHAR(100)</text><text x="75" y="277" class="field">password_hash: VARCHAR(255)</text><text x="75" y="306" class="field">created_at: DATETIME (TZ)</text><text x="75" y="342" class="constraint">All fields NOT NULL</text></g>
+<!-- folders -->
+<g><rect class="card" x="455" y="120" width="310" height="260" rx="8"/><line class="div" x1="455" y1="163" x2="765" y2="163"/><text x="610" y="148" text-anchor="middle" class="entity">folders</text>
+<text x="475" y="190" class="field"><tspan class="key">PK</tspan> id: INTEGER</text><text x="475" y="218" class="field"><tspan class="key">FK</tspan> owner_id: INTEGER → users.id</text><text x="475" y="246" class="field"><tspan class="key">FK</tspan> parent_id: INTEGER? → folders.id</text><text x="475" y="274" class="field">name: VARCHAR(255)</text><text x="475" y="302" class="field">created_at: DATETIME (TZ)</text><text x="475" y="330" class="field">updated_at, deleted_at: DATETIME? (TZ)</text><text x="475" y="360" class="constraint">UQ (owner_id, parent_id, name)</text></g>
+<!-- files -->
+<g><rect class="card" x="455" y="475" width="310" height="310" rx="8"/><line class="div" x1="455" y1="518" x2="765" y2="518"/><text x="610" y="503" text-anchor="middle" class="entity">files</text>
+<text x="475" y="545" class="field"><tspan class="key">PK</tspan> id: INTEGER</text><text x="475" y="572" class="field"><tspan class="key">FK</tspan> owner_id: INTEGER → users.id</text><text x="475" y="599" class="field"><tspan class="key">FK</tspan> folder_id: INTEGER → folders.id</text><text x="475" y="626" class="field">name: VARCHAR(255)</text><text x="475" y="653" class="field">mime_type: VARCHAR(255)</text><text x="475" y="680" class="field">size_bytes: BIGINT</text><text x="475" y="707" class="field">storage_key: VARCHAR(1024)</text><text x="475" y="734" class="field">checksum: VARCHAR(128)?</text><text x="475" y="761" class="constraint">timestamps · UQ (folder_id, name)</text></g>
+<!-- permissions -->
+<g><rect class="card" x="850" y="225" width="300" height="300" rx="8"/><line class="div" x1="850" y1="268" x2="1150" y2="268"/><text x="1000" y="253" text-anchor="middle" class="entity">permissions</text>
+<text x="870" y="295" class="field"><tspan class="key">PK</tspan> id: INTEGER</text><text x="870" y="324" class="field"><tspan class="key">FK</tspan> user_id: INTEGER → users.id</text><text x="870" y="353" class="field">resource_type: VARCHAR(20)</text><text x="870" y="382" class="field">resource_id: INTEGER</text><text x="870" y="411" class="field">role: VARCHAR(20)</text><text x="870" y="440" class="field">created_at: DATETIME (TZ)</text><text x="870" y="474" class="constraint">UQ (user_id, resource_type, resource_id)</text><text x="870" y="500" class="constraint">type: file | folder · role: viewer | editor</text></g>
+<g><rect class="note" x="850" y="565" width="300" height="92" rx="8"/><text x="870" y="592" class="nt" font-weight="700">* Polymorphic logical relationship</text><text x="870" y="616" class="nt">resource_id has no database FK.</text><text x="870" y="638" class="nt">resource_type selects files or folders.</text></g>
+<text x="55" y="803" class="sub">Legend: PK primary key · FK foreign key · UQ unique constraint · ? nullable · crow's foot = many</text>
+</svg>

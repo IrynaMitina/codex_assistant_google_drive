@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Authenticated file upload request flow</title><desc id="desc">Sequence from client through FastAPI authentication, service authorization, filesystem storage, and database commit.</desc>
+  <defs><marker id="a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><path d="M0 0L10 3.5 0 7Z" fill="#475569"/></marker><style>.h{font:700 16px system-ui,sans-serif;fill:#0f172a}.t{font:13px system-ui,sans-serif;fill:#334155}.life{stroke:#94a3b8;stroke-dasharray:5 5}.msg{stroke:#475569;stroke-width:2;marker-end:url(#a)}.ret{stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4;marker-end:url(#a)}</style></defs>
+  <rect width="1200" height="720" fill="#f8fafc"/><text x="600" y="32" text-anchor="middle" class="h" font-size="23">Request flow — upload a file</text>
+  <g text-anchor="middle"><rect x="30" y="55" width="150" height="52" rx="9" fill="#dbeafe" stroke="#2563eb"/><text x="105" y="86" class="h">Client</text><rect x="225" y="55" width="170" height="52" rx="9" fill="#e0f2fe" stroke="#0284c7"/><text x="310" y="86" class="h">FastAPI route</text><rect x="440" y="55" width="165" height="52" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="522" y="78" class="h">Auth dependency</text><text x="522" y="97" class="t">JWT + user lookup</text><rect x="650" y="55" width="165" height="52" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="732" y="86" class="h">File service</text><rect x="860" y="55" width="140" height="52" rx="9" fill="#fef3c7" stroke="#d97706"/><text x="930" y="86" class="h">Database</text><rect x="1040" y="55" width="140" height="52" rx="9" fill="#fae8ff" stroke="#a21caf"/><text x="1110" y="86" class="h">Filesystem</text></g>
+  <g class="life"><path d="M105 107V680"/><path d="M310 107V680"/><path d="M522 107V680"/><path d="M732 107V680"/><path d="M930 107V680"/><path d="M1110 107V680"/></g>
+  <path class="msg" d="M105 145H310"/><text x="207" y="138" text-anchor="middle" class="t">POST multipart + Bearer token</text>
+  <path class="msg" d="M310 190H522"/><text x="416" y="183" text-anchor="middle" class="t">resolve current_user</text>
+  <path class="msg" d="M522 235H930"/><text x="726" y="228" text-anchor="middle" class="t">decode JWT subject; SELECT user</text>
+  <path class="ret" d="M930 275H522"/><text x="726" y="268" text-anchor="middle" class="t">User or 401</text>
+  <path class="msg" d="M310 325H732"/><text x="521" y="318" text-anchor="middle" class="t">upload_file(folder_id, upload, user)</text>
+  <path class="msg" d="M732 370H930"/><text x="831" y="363" text-anchor="middle" class="t">load folder + permission</text>
+  <path class="ret" d="M930 410H732"/><text x="831" y="403" text-anchor="middle" class="t">editor access or 403</text>
+  <path class="msg" d="M732 460H1110"/><text x="921" y="453" text-anchor="middle" class="t">stream 1 MiB chunks to generated path</text>
+  <path class="ret" d="M1110 500H732"/><text x="921" y="493" text-anchor="middle" class="t">size_bytes</text>
+  <path class="msg" d="M732 550H930"/><text x="831" y="543" text-anchor="middle" class="t">INSERT file; COMMIT; REFRESH</text>
+  <path class="ret" d="M930 590H732"/><text x="831" y="583" text-anchor="middle" class="t">File model</text>
+  <path class="ret" d="M732 630H310"/><text x="521" y="623" text-anchor="middle" class="t">FileRead</text>
+  <path class="ret" d="M310 670H105"/><text x="207" y="663" text-anchor="middle" class="t">201 application/json</text>
+</svg>
